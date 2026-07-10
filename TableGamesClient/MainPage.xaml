@@ -1,0 +1,606 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:TableGamesClient.Models"
+             xmlns:local="clr-namespace:TableGamesClient"
+             x:Class="TableGamesClient.MainPage"
+             x:DataType="local:MainPage"
+             BackgroundColor="#FFFFFF">
+
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0">
+            <ScrollView IsVisible="{Binding IsCatalogTab}">
+                <VerticalStackLayout Padding="18,24,18,18" Spacing="18">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Border BackgroundColor="#F58B1F"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 18"
+                                Padding="12"
+                                WidthRequest="64"
+                                HeightRequest="64">
+                            <Image Source="logo_orange.svg"
+                                   HeightRequest="40"
+                                   WidthRequest="40"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1"
+                                             Spacing="2"
+                                             VerticalOptions="Center">
+                            <Label Text="Настольные Игры"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="#F58B1F" />
+                            <Label Text="Каталог настольных игр"
+                                   FontSize="14"
+                                   TextColor="#6C6C6C" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <SearchBar Placeholder="Поиск по названию, категории или издателю"
+                               TextChanged="OnSearchTextChanged"
+                               BackgroundColor="#F7F7F7" />
+
+                    <CollectionView x:Name="GamesCollection"
+                                    ItemsSource="{Binding VisibleGames}"
+                                    SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical"
+                                             Span="2"
+                                             HorizontalItemSpacing="12"
+                                             VerticalItemSpacing="12" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <Label Text="Ничего не найдено. Попробуй другой запрос."
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"
+                                   Margin="0,30,0,0"
+                                   TextColor="#666666" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:BoardGameItem">
+                                <Border BackgroundColor="#FFFFFF"
+                                        Stroke="#E8E8E8"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 24"
+                                        Padding="14">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnGameCardTapped"
+                                                              CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <VerticalStackLayout Spacing="12">
+                                        <Border BackgroundColor="#F7F7F7"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 20"
+                                                Padding="10">
+                                            <Image Source="{Binding ImageSource}"
+                                                   HeightRequest="120"
+                                                   Aspect="AspectFit" />
+                                        </Border>
+                                        <Label Text="{Binding Title}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"
+                                               TextColor="#202020"
+                                               MaxLines="2" />
+                                        <Label Text="{Binding PriceText}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"
+                                               TextColor="#F58B1F" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <ScrollView IsVisible="{Binding IsCartTab}">
+                <VerticalStackLayout Padding="18,24,18,18" Spacing="18">
+                    <Label Text="Корзина"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           TextColor="#202020" />
+                    <Label Text="{Binding CartSummaryText}"
+                           FontSize="14"
+                           TextColor="#777777" />
+
+                    <CollectionView ItemsSource="{Binding CartItems}" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Border BackgroundColor="#FAFAFA"
+                                    Stroke="#E8E8E8"
+                                    StrokeShape="RoundRectangle 22"
+                                    Padding="20">
+                                <Label Text="Корзина пока пуста. Добавь настольные игры из каталога."
+                                       FontSize="15"
+                                       TextColor="#666666" />
+                            </Border>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:CartItem">
+                                <Border BackgroundColor="#FFFFFF"
+                                        Stroke="#E8E8E8"
+                                        StrokeShape="RoundRectangle 22"
+                                        Padding="14"
+                                        Margin="0,0,0,12">
+                                    <Grid ColumnDefinitions="88,*,Auto" ColumnSpacing="12">
+                                        <Border BackgroundColor="#F7F7F7"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 16"
+                                                Padding="8">
+                                            <Image Source="{Binding Game.ImageSource}"
+                                                   HeightRequest="72"
+                                                   Aspect="AspectFit" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                            <Label Text="{Binding Game.Title}"
+                                                   FontSize="17"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#202020" />
+                                            <Label Text="{Binding Game.PriceText}"
+                                                   FontSize="14"
+                                                   TextColor="#777777" />
+                                            <Label Text="{Binding TotalPriceText, StringFormat='Итого: {0}'}"
+                                                   FontSize="14"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#F58B1F" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2"
+                                                             Spacing="8"
+                                                             VerticalOptions="Center">
+                                            <Button Text="+"
+                                                    Clicked="OnIncreaseCartItemClicked"
+                                                    CommandParameter="{Binding Game.Id}"
+                                                    BackgroundColor="#2F2F2F"
+                                                    TextColor="White"
+                                                    WidthRequest="42"
+                                                    HeightRequest="42"
+                                                    CornerRadius="14" />
+                                            <Label Text="{Binding Quantity}"
+                                                   HorizontalTextAlignment="Center"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#202020" />
+                                            <Button Text="-"
+                                                    Clicked="OnDecreaseCartItemClicked"
+                                                    CommandParameter="{Binding Game.Id}"
+                                                    BackgroundColor="#2F2F2F"
+                                                    TextColor="White"
+                                                    WidthRequest="42"
+                                                    HeightRequest="42"
+                                                    CornerRadius="14" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Border BackgroundColor="#2F2F2F"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 24"
+                            Padding="18">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{Binding CartTotalText}"
+                                   FontSize="22"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+                            <Button Text="Оформить покупку"
+                                    Clicked="OnCheckoutClicked"
+                                    BackgroundColor="#F58B1F"
+                                    TextColor="White"
+                                    CornerRadius="18"
+                                    Padding="16,14" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <ScrollView IsVisible="{Binding IsProfileTab}">
+                <VerticalStackLayout Padding="18,24,18,18" Spacing="18">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Профиль"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="#202020" />
+                            <Label Text="{Binding ProfileLastOrderText}"
+                                   FontSize="14"
+                                   TextColor="#7A7A7A" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1"
+                                BackgroundColor="#F4F4F4"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 16"
+                                Padding="12,8"
+                                VerticalOptions="Center">
+                            <Label Text="{Binding OrderHistoryCountText}"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#2F2F2F" />
+                        </Border>
+                    </Grid>
+
+                    <Border BackgroundColor="#2F2F2F"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 30"
+                            Padding="20">
+                        <VerticalStackLayout Spacing="18">
+                            <Grid ColumnDefinitions="78,*" ColumnSpacing="16">
+                                <Border BackgroundColor="#F58B1F"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 24"
+                                        WidthRequest="78"
+                                        HeightRequest="78">
+                                    <Label Text="{Binding ProfileInitials}"
+                                           TextColor="White"
+                                           FontAttributes="Bold"
+                                           FontSize="26"
+                                           HorizontalTextAlignment="Center"
+                                           VerticalTextAlignment="Center" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1"
+                                                     Spacing="5"
+                                                     VerticalOptions="Center">
+                                    <Label Text="{Binding ProfileName}"
+                                           FontSize="24"
+                                           FontAttributes="Bold"
+                                           TextColor="White" />
+                                    <Label Text="{Binding ProfileLogin}"
+                                           FontSize="14"
+                                           TextColor="#D3D3D3" />
+                                    <Label Text="{Binding ProfileProvider}"
+                                           FontSize="13"
+                                           TextColor="#F7B778" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <Border BackgroundColor="#3B3B3B"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 22"
+                                        Padding="16">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Label Text="Покупок"
+                                               FontSize="13"
+                                               TextColor="#CFCFCF" />
+                                        <Label Text="{Binding OrderHistoryCountText}"
+                                               FontSize="22"
+                                               FontAttributes="Bold"
+                                               TextColor="White" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="1"
+                                        BackgroundColor="#F58B1F"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 22"
+                                        Padding="16">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Label Text="Потрачено"
+                                               FontSize="13"
+                                               TextColor="#FFF1E2" />
+                                        <Label Text="{Binding ProfileSpentText}"
+                                               FontSize="22"
+                                               FontAttributes="Bold"
+                                               TextColor="White" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border BackgroundColor="#FAFAFA"
+                            Stroke="#ECECEC"
+                            StrokeShape="RoundRectangle 24"
+                            Padding="18">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Данные аккаунта"
+                                   FontSize="19"
+                                   FontAttributes="Bold"
+                                   TextColor="#202020" />
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto">
+                                <Label Text="Логин"
+                                       FontSize="13"
+                                       TextColor="#8B8B8B" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding ProfileRawLogin}"
+                                       FontSize="15"
+                                       TextColor="#202020" />
+
+                                <Label Grid.Row="1"
+                                       Text="Почта"
+                                       FontSize="13"
+                                       TextColor="#8B8B8B" />
+                                <Label Grid.Row="1"
+                                       Grid.Column="1"
+                                       Text="{Binding ProfileRawEmail}"
+                                       FontSize="15"
+                                       TextColor="#202020" />
+
+                                <Label Grid.Row="2"
+                                       Text="Авторизация"
+                                       FontSize="13"
+                                       TextColor="#8B8B8B" />
+                                <Label Grid.Row="2"
+                                       Grid.Column="1"
+                                       Text="{Binding ProfileRawProvider}"
+                                       FontSize="15"
+                                       TextColor="#202020" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="История заказов"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="#202020" />
+
+                    <CollectionView ItemsSource="{Binding OrderHistory}" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Border BackgroundColor="#FAFAFA"
+                                    Stroke="#E8E8E8"
+                                    StrokeShape="RoundRectangle 22"
+                                    Padding="18">
+                                <Label Text="Пока нет покупок. После оформления заказа история появится здесь."
+                                       FontSize="15"
+                                       TextColor="#666666" />
+                            </Border>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:OrderHistoryEntry">
+                                <Border BackgroundColor="#FFFFFF"
+                                        Stroke="#E8E8E8"
+                                        StrokeShape="RoundRectangle 24"
+                                        Padding="16"
+                                        Margin="0,0,0,12">
+                                    <VerticalStackLayout Spacing="12">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <VerticalStackLayout Spacing="4">
+                                                <Label Text="{Binding OrderTitle}"
+                                                       FontSize="18"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#202020" />
+                                                <Label Text="{Binding CreatedAtText}"
+                                                       FontSize="13"
+                                                       TextColor="#777777" />
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="1"
+                                                    BackgroundColor="#F58B1F"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 14"
+                                                    Padding="10,6"
+                                                    VerticalOptions="Start">
+                                                <Label Text="{Binding TotalAmountText}"
+                                                       TextColor="White"
+                                                       FontAttributes="Bold" />
+                                            </Border>
+                                        </Grid>
+
+                                        <Border BackgroundColor="#F7F7F7"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 16"
+                                                Padding="12,10">
+                                            <Label Text="{Binding StatusText}"
+                                                   FontSize="13"
+                                                   TextColor="#404040" />
+                                        </Border>
+
+                                        <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                                            <CollectionView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:OrderHistoryItem">
+                                                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                                        <VerticalStackLayout Spacing="2">
+                                                            <Label Text="{Binding Title}"
+                                                                   FontSize="14"
+                                                                   TextColor="#202020" />
+                                                            <Label Text="{Binding SummaryText}"
+                                                                   FontSize="12"
+                                                                   TextColor="#777777" />
+                                                        </VerticalStackLayout>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </CollectionView.ItemTemplate>
+                                        </CollectionView>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <VerticalStackLayout Margin="0,12,0,0" Spacing="4">
+                        <Label Text="ИП Демьяхин Роман Юрьевич"
+                               FontSize="14"
+                               TextColor="#666666" />
+                        <Label Text="Магазин настольных игр"
+                               FontSize="14"
+                               TextColor="#666666" />
+                        <Label Text="РССК РГРТУ"
+                               FontSize="14"
+                               TextColor="#666666" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <Grid BackgroundColor="#80000000"
+                  IsVisible="{Binding IsPreviewVisible}"
+                  Padding="24">
+                <Border BackgroundColor="#FFFFFF"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 28"
+                        MaximumWidthRequest="440"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        Padding="22">
+                    <VerticalStackLayout Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding SelectedGame.Title}"
+                                       FontSize="24"
+                                       FontAttributes="Bold"
+                                       TextColor="#202020" />
+                                <Label Text="{Binding SelectedGame.Publisher}"
+                                       FontSize="14"
+                                       TextColor="#777777" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="Закрыть"
+                                    Clicked="OnClosePreviewClicked"
+                                    BackgroundColor="#2F2F2F"
+                                    TextColor="White"
+                                    CornerRadius="16" />
+                        </Grid>
+                        <Border BackgroundColor="#F7F7F7"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 20"
+                                Padding="14">
+                            <Image Source="{Binding SelectedGame.ImageSource}"
+                                   HeightRequest="160"
+                                   Aspect="AspectFit" />
+                        </Border>
+                        <HorizontalStackLayout Spacing="10">
+                            <Border BackgroundColor="#F58B1F"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14"
+                                    Padding="10,6">
+                                <Label Text="{Binding SelectedGame.PriceText}"
+                                       FontAttributes="Bold"
+                                       TextColor="White" />
+                            </Border>
+                            <Border BackgroundColor="#F0F0F0"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14"
+                                    Padding="10,6">
+                                <Label Text="{Binding SelectedGame.MetaText}"
+                                       TextColor="#444444" />
+                            </Border>
+                        </HorizontalStackLayout>
+                        <Label Text="{Binding SelectedGame.Description}"
+                               FontSize="14"
+                               TextColor="#404040"
+                               LineBreakMode="WordWrap" />
+                        <Label Text="{Binding SelectedGame.Category, StringFormat='Категория: {0}'}"
+                               FontSize="13"
+                               TextColor="#777777" />
+                        <Label Text="{Binding SelectedGame.StockText}"
+                               FontSize="13"
+                               TextColor="#5A8A41" />
+                        <Button Text="Добавить в корзину"
+                                Clicked="OnAddToCartClicked"
+                                BackgroundColor="#2F2F2F"
+                                TextColor="White"
+                                CornerRadius="18"
+                                Padding="16,14" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Grid BackgroundColor="#80000000"
+                  IsVisible="{Binding IsPaymentVisible}"
+                  Padding="24">
+                <Border BackgroundColor="#FFFFFF"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 28"
+                        MaximumWidthRequest="430"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        Padding="22">
+                    <VerticalStackLayout Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="3">
+                                <Label Text="Оплата по СБП"
+                                       FontSize="24"
+                                       FontAttributes="Bold"
+                                       TextColor="#202020" />
+                                <Label Text="{Binding ActivePayment.GameTitle}"
+                                       FontSize="14"
+                                       TextColor="#777777" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="Скрыть"
+                                    Clicked="OnClosePaymentClicked"
+                                    BackgroundColor="#2F2F2F"
+                                    TextColor="White"
+                                    CornerRadius="16" />
+                        </Grid>
+                        <Image Source="{Binding ActivePayment.QrCodeImageSource}"
+                               HeightRequest="200"
+                               WidthRequest="200"
+                               HorizontalOptions="Center" />
+                        <Label Text="{Binding ActivePayment.PaymentInstruction}"
+                               FontSize="14"
+                               TextColor="#404040"
+                               LineBreakMode="WordWrap" />
+                        <Label Text="{Binding ActivePayment.AmountText, StringFormat='Сумма: {0}'}"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#202020"
+                               HorizontalTextAlignment="Center" />
+                        <Button Text="Открыть ссылку оплаты"
+                                Clicked="OnOpenPaymentLinkClicked"
+                                BackgroundColor="#2F2F2F"
+                                TextColor="White"
+                                CornerRadius="16" />
+                        <Button Text="Подтвердить оплату"
+                                Clicked="OnConfirmPaymentClicked"
+                                BackgroundColor="#F58B1F"
+                                TextColor="White"
+                                CornerRadius="16" />
+                        <Label Text="{Binding PaymentStatusMessage}"
+                               FontSize="13"
+                               TextColor="#5A8A41"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <ActivityIndicator IsVisible="{Binding IsPageBusy}"
+                               IsRunning="{Binding IsPageBusy}"
+                               Color="#2F2F2F"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+        </Grid>
+
+        <Grid Grid.Row="1"
+              BackgroundColor="#FFFFFF"
+              Padding="16,10,16,14"
+              ColumnDefinitions="*,*,*"
+              ColumnSpacing="16">
+            <Border BackgroundColor="{Binding CatalogTabColor}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="10">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCatalogTabClicked" />
+                </Border.GestureRecognizers>
+                <Image Source="{Binding CatalogTabIcon}"
+                       HeightRequest="24"
+                       WidthRequest="24"
+                       HorizontalOptions="Center" />
+            </Border>
+            <Border Grid.Column="1"
+                    BackgroundColor="{Binding CartTabColor}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="10">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCartTabClicked" />
+                </Border.GestureRecognizers>
+                <Image Source="{Binding CartTabIcon}"
+                       HeightRequest="24"
+                       WidthRequest="24"
+                       HorizontalOptions="Center" />
+            </Border>
+            <Border Grid.Column="2"
+                    BackgroundColor="{Binding ProfileTabColor}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="10">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnProfileTabClicked" />
+                </Border.GestureRecognizers>
+                <Image Source="{Binding ProfileTabIcon}"
+                       HeightRequest="24"
+                       WidthRequest="24"
+                       HorizontalOptions="Center" />
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:TableGamesClient"
+             x:Class="TableGamesClient.AuthenticationPage"
+             x:DataType="local:AuthenticationPage"
+             BackgroundColor="#FFFFFF">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="24,48,24,32" Spacing="22" VerticalOptions="Center">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" HorizontalOptions="Center">
+                    <Border BackgroundColor="#F58B1F"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 20"
+                            Padding="12"
+                            WidthRequest="68"
+                            HeightRequest="68">
+                        <Image Source="logo_orange.svg"
+                               HeightRequest="42"
+                               WidthRequest="42"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="Настольные Игры"
+                               FontSize="30"
+                               FontAttributes="Bold"
+                               TextColor="#F58B1F" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Border BackgroundColor="#FFFFFF"
+                        Stroke="#E8E8E8"
+                        StrokeShape="RoundRectangle 30"
+                        Padding="24"
+                        MinimumWidthRequest="360"
+                        MaximumWidthRequest="430"
+                        HorizontalOptions="Center">
+                    <VerticalStackLayout Spacing="18">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding FormTitle}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="#202020" 
+                                   HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="10" IsVisible="{Binding IsLoginMode}">
+                            <Entry Placeholder="Логин"
+                                   Text="{Binding LoginForm.Login}"
+                                   BackgroundColor="#F7F7F7"
+                                   TextColor="#202020"
+                                   PlaceholderColor="#9A9A9A" />
+                            <Entry Placeholder="Пароль"
+                                   Text="{Binding LoginForm.Password}"
+                                   IsPassword="True"
+                                   BackgroundColor="#F7F7F7"
+                                   TextColor="#202020"
+                                   PlaceholderColor="#9A9A9A" />
+                            <Button Text="Войти"
+                                    Clicked="OnLoginClicked"
+                                    BackgroundColor="#2F2F2F"
+                                    TextColor="White"
+                                    CornerRadius="18"
+                                    Padding="16,14" />
+                            <Button Text="Зарегистрироваться"
+                                    Clicked="OnSwitchToRegisterClicked"
+                                    BackgroundColor="#F3F3F3"
+                                    TextColor="#2F2F2F"
+                                    CornerRadius="18"
+                                    Padding="16,14"
+                                     />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="10" IsVisible="{Binding IsRegisterMode}">
+                            <Entry Placeholder="Логин"
+                                   Text="{Binding RegisterForm.Login}"
+                                   BackgroundColor="#F7F7F7"
+                                   TextColor="#202020"
+                                   PlaceholderColor="#9A9A9A" />
+                            <Entry Placeholder="Имя пользователя"
+                                   Text="{Binding RegisterForm.FullName}"
+                                   BackgroundColor="#F7F7F7"
+                                   TextColor="#202020"
+                                   PlaceholderColor="#9A9A9A" />
+                            <Entry Placeholder="Почта"
+                                   Keyboard="Email"
+                                   Text="{Binding RegisterForm.Email}"
+                                   BackgroundColor="#F7F7F7"
+                                   TextColor="#202020"
+                                   PlaceholderColor="#9A9A9A" />
+                            <Entry Placeholder="Пароль"
+                                   Text="{Binding RegisterForm.Password}"
+                                   IsPassword="True"
+                                   BackgroundColor="#F7F7F7"
+                                   TextColor="#202020"
+                                   PlaceholderColor="#9A9A9A" />
+                            <Button Text="Создать аккаунт"
+                                    Clicked="OnRegisterClicked"
+                                    BackgroundColor="#2F2F2F"
+                                    TextColor="White"
+                                    CornerRadius="18"
+                                    Padding="16,14" />
+                            <Button Text="У меня уже есть аккаунт"
+                                    Clicked="OnSwitchToLoginClicked"
+                                    BackgroundColor="#F3F3F3"
+                                    TextColor="#2F2F2F"
+                                    CornerRadius="18"
+                                    Padding="16,14" />
+                        </VerticalStackLayout>
+
+                        <Border BackgroundColor="#F7F7F7"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 22"
+                                Padding="16">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="Альтернативные методы входа"
+                                       TextColor="#2F2F2F"
+                                       FontAttributes="Bold"
+                                       FontSize="15" />
+                                <Border BackgroundColor="#FFFFFF"
+                                        Stroke="#E8E8E8"
+                                        StrokeShape="RoundRectangle 16"
+                                        Padding="14,12">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnYandexLoginClicked" />
+                                    </Border.GestureRecognizers>
+                                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                                        <Image Source="yandex_logo.svg" HeightRequest="18" WidthRequest="18" />
+                                        <Label Text="Войти через Яндекс" TextColor="#202020" FontAttributes="Bold" VerticalTextAlignment="Center" />
+                                    </HorizontalStackLayout>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Label Text="{Binding StatusMessage}"
+                               TextColor="{Binding StatusColor}"
+                               HorizontalTextAlignment="Center"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator IsVisible="{Binding IsPageBusy}"
+                           IsRunning="{Binding IsPageBusy}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           Color="#2F2F2F" />
+    </Grid>
+</ContentPage>
